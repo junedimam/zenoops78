@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubebastion-api
+  labels:
+    app: kubebastion-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kubebastion-api
+  template:
+    metadata:
+      labels:
+        app: kubebastion-api
+    spec:
+      containers:
+        - name: kubebastion-api
+          image: ghcr.io/junedimam/zenoops78:1.0.0
+
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: APP_VERSION
+              value: "base"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 3
+            periodSeconds: 5
