@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubebastion-api
+spec:
+  replicas: 1
+  template:
+    spec:
+      containers:
+        - name: kubebastion-api
+          env:
+            - name: APP_VERSION
+              value: "1.0.0-dev"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kubebastion-svc
+spec:
+  ports:
+    - port: 80
+      targetPort: 8000
+      nodePort: 30081
