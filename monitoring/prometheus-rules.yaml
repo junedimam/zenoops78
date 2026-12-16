@@ -1,0 +1,27 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: kubebastion-alerts
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: kubebastion.rules
+      rules:
+        - alert: KubebastionPodCrashLooping
+          expr: rate(kube_pod_container_status_restarts_total{namespace=~"dev|stage|prod"}[5m]) > 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Pod {{ $labels.pod }} in {{ $labels.namespace }} is restarting"
+            description: "Container {{ $labels.container }} has restarted repeatedly over the last 5 minutes."
+        - alert: KubebastionHighMemoryUsage
+          expr: container_memory_working_set_bytes{namespace=~"dev|stage|prod"} / container_spec_memory_limit_bytes{namespace=~"dev|stage|prod"} > 0.85
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "High memory usage on {{ $labels.pod }} ({{ $labels.namespace }})"
+            description: "Container memory usage has exceeded 85% of its configured limit."
